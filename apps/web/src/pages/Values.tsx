@@ -1,15 +1,34 @@
-import { APP_NAME, CORE_VALUES, DEI_COMMITMENT, MISSION, NEDDIT_QUOTE, NEDDIT_TIPS } from '@commons/shared';
+import {
+  APP_NAME,
+  CORE_VALUES,
+  DEI_COMMITMENT,
+  ENGAGEMENT_INTRO,
+  ENGAGEMENT_PRINCIPLES,
+  ENGAGEMENT_TITLE,
+  ENGAGEMENT_YEAR,
+  MISSION,
+  NEDDIT_QUOTE,
+  NEDDIT_TIPS,
+} from '@commons/shared';
 import { useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { PublicFrame } from '../components/Layout';
 
-/** The Nobles community values: the mission, the five core values, and a few tips for Neddit. */
+/**
+ * The Nobles community values: the mission, the five core values, the Principles of Community
+ * Engagement, the DEI commitment, and a few tips for Neddit.
+ */
 export default function Values() {
   const { state } = useAuth();
+  const { hash } = useLocation();
   useEffect(() => {
     document.title = `Community values | ${APP_NAME}`;
   }, []);
+  // Links such as /values#engagement jump to that section once the page has rendered.
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+  }, [hash]);
   return (
     <PublicFrame>
       <div className="page values">
@@ -36,6 +55,18 @@ export default function Values() {
               </div>
             ))}
           </dl>
+        </section>
+
+        <section className="prose" id="engagement" aria-labelledby="v-engagement">
+          <h2 id="v-engagement">
+            {ENGAGEMENT_TITLE}, {ENGAGEMENT_YEAR}
+          </h2>
+          <p>{ENGAGEMENT_INTRO}</p>
+          <ol>
+            {ENGAGEMENT_PRINCIPLES.map((principle) => (
+              <li key={principle}>{principle}</li>
+            ))}
+          </ol>
         </section>
 
         <section className="prose" aria-labelledby="v-dei">

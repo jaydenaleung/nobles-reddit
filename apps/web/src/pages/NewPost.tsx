@@ -304,8 +304,9 @@ export default function NewPost() {
         </div>
 
         <p className="nb-help">
-          Keep it to the <Link to="/values">community values</Link>. Focus on ideas, not the people who wrote
-          them.
+          Keep it to the <Link to="/values">community values</Link> and the{' '}
+          <Link to="/values#engagement">Principles of Community Engagement</Link>. Focus on ideas, not the
+          people who wrote them.
         </p>
 
         {error && (

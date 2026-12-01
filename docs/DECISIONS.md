@@ -39,7 +39,7 @@ The brief said: when something is not specified, pick the default given or the m
 | --- | --- | --- |
 | **New posts and comments are held until the automatic check has read them** (a few seconds) | The most conservative reading of "self-harm signals publish nothing new". The cost is a short wait after posting | `functions/src/content.ts`, `triggers.ts` |
 | **If the check is unavailable, posts are published** after a small phrase check for self-harm and violence | The brief: when the budget is exceeded "nothing else breaks", and the classifier is "never the only line". **The school may prefer to hold everything for a moderator instead** | `functions/src/triggers.ts` |
-| **No anonymous posting.** Every post and comment goes up under the writer's name | Neddit is about learning to disagree respectfully, and the community values ask people to stand behind what they say | `packages/shared/src/schemas.ts` |
+| **No anonymous posting.** Every post and comment goes up under the writer's name | Neddit is about learning to disagree respectfully, and the community values ask people to stand behind what they say (the second Principle of Community Engagement: share our voices "never anonymously") | `packages/shared/src/schemas.ts` |
 | Top-level comments are depth 0 and replies go to depth 4 | "Max depth 4" was ambiguous; this allows four levels of reply | `packages/shared/src/constants.ts` |
 | Editing re-runs the automatic check, and the post is hidden for those seconds | Otherwise an edit would be a way round the check | `functions/src/content.ts` |
 | Poll options and links cannot be edited after posting | Changing a poll after people voted would be unfair | |

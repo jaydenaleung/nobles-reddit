@@ -4,7 +4,7 @@
 
 ## What the design is trying to do
 
-Give students and faculty a place to learn to disagree respectfully, under their own names, held to the Nobles community values, and where the adults responsible for them can act when someone is at risk or being hurt.
+Give students and faculty a place to learn to disagree respectfully, under their own names, held to the Nobles community values and Principles of Community Engagement, and where the adults responsible for them can act when someone is at risk or being hurt.
 
 ## Names: exactly what they mean here
 
@@ -65,4 +65,4 @@ The alert email needs a mail service to be connected before it is delivered. Unt
 
 ## Community values
 
-The site points to the Nobles community values (`/values`): the school's mission, the five core values, the commitment to diversity, equity and inclusion, and a few tips for Neddit. Onboarding asks each person to confirm they have read them. The school will want to connect these to its existing handbook and say what happens when they are broken.
+The site points to the Nobles community values (`/values`): the school's mission, the five core values, Nobles' Principles of Community Engagement (2026-27), the commitment to diversity, equity and inclusion, and a few tips for Neddit. Onboarding lists the eight principles and asks each person to confirm they have read them and the community values. The school will want to connect these to its existing handbook and say what happens when they are broken.

@@ -25,7 +25,7 @@ For each item you see the text, never the author. Your options:
 
 - **Restore:** it was fine. It becomes visible.
 - **Hold:** hide it while you think or ask someone.
-- **Remove:** it goes against the community values. It disappears for everyone except moderators. The record of who wrote it is kept.
+- **Remove:** it goes against the community values or the Principles of Community Engagement. It disappears for everyone except moderators. The record of who wrote it is kept.
 - **Mark as dealt with:** close the item without changing the post.
 
 Every action goes into the audit log with your name and your note. Write a note: future you will want it.

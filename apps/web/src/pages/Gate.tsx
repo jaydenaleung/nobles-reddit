@@ -3,6 +3,9 @@ import {
   CORE_VALUES,
   DIVISIONS,
   DIVISION_LABELS,
+  ENGAGEMENT_INTRO,
+  ENGAGEMENT_PRINCIPLES,
+  ENGAGEMENT_TITLE,
   SCHOOL_NAME,
   type Division,
 } from '@commons/shared';
@@ -277,7 +280,10 @@ export function Onboarding() {
     if (!/^\p{L}$/u.test(lastInitial.trim())) return setError('Add the first letter of your last name.');
     if (!who) return setError('Tell us whether you are a student or faculty.');
     if (who === 'student' && !classYear) return setError('Choose your class year.');
-    if (!understood) return setError('Please tick the box to say you’ll stick to the community values.');
+    if (!understood)
+      return setError(
+        'Please tick the box to say you’ll stick to the community values and the Principles of Community Engagement.',
+      );
     setBusy(true);
     try {
       await completeOnboarding({
@@ -418,6 +424,14 @@ export function Onboarding() {
               ))}
             </ol>
             <p>
+              We also follow {ENGAGEMENT_TITLE}. {ENGAGEMENT_INTRO}
+            </p>
+            <ol className="fp-rules">
+              {ENGAGEMENT_PRINCIPLES.map((principle) => (
+                <li key={principle}>{principle}</li>
+              ))}
+            </ol>
+            <p>
               <Link to="/values" target="_blank">
                 Read the community values
               </Link>
@@ -432,7 +446,9 @@ export function Onboarding() {
 
         <label className="check">
           <input type="checkbox" checked={understood} onChange={(e) => setUnderstood(e.target.checked)} />
-          <span>I read the community values and I’ll stick to them.</span>
+          <span>
+            I read the community values and the Principles of Community Engagement, and I’ll stick to them.
+          </span>
         </label>
 
         {error && (

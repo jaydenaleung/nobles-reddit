@@ -4,7 +4,7 @@ The Nobles Discussion Board: a discussion board for the Noble and Greenough Scho
 
 Two ideas shape everything:
 
-- **Learning to disagree respectfully.** Argue with ideas, not people, and hold everything to the Nobles community values.
+- **Learning to disagree respectfully.** Argue with ideas, not people, and hold everything to the Nobles community values and the Principles of Community Engagement.
 - **Everything goes up under your name.** There is no anonymous posting. What you say here keeps a permanent digital footprint.
 
 > **Deployed, not launched.** The site is live at https://nobles-reddit.web.app, but it is not open to students yet: Google sign-in still has to be switched on in the Firebase console, and `docs/PRIVACY.md` and `docs/SAFETY.md` are drafts for the school to review before any student uses it. See `docs/LAUNCH.md`.
@@ -19,7 +19,7 @@ The look is meant to feel like a well-made student publication rather than a tem
 
 **On a desktop** (900px and wider) every page has two columns:
 
-- **Left:** the list of spaces with a thread count for each, links to the moderation and admin pages for people who have those roles, and a short reminder of the community values that links to `/values`.
+- **Left:** the list of spaces with a thread count for each, links to the moderation and admin pages for people who have those roles, and a short reminder of the core values and the Principles of Community Engagement that links to `/values`.
 - **Right:** the page itself, at full width. On the front page that is a "Start a thread" box, the sort tabs (Hot, New, Top this week, No replies), then the feed. Each thread is a row with a vote rail on its left.
 
 **On a phone** the side columns go away. Spaces become a row of chips across the top, threads become cards, the vote moves into each card's footer, and a tab bar along the bottom gives Home, Spaces, Post, Board and You. Every button and link is at least 40px tall.
@@ -40,7 +40,7 @@ More screenshots, at phone, tablet and desktop sizes, are in [`docs/screens`](do
 | Address | Who | What it is |
 | --- | --- | --- |
 | `/sign-in` | Anyone | One button: sign in with a Nobles Google account. Other accounts are turned away with a kind message |
-| `/onboarding` | New members | Name as it will show (first name and last initial), class year, part of the school, the core values, and an "I read the community values" box |
+| `/onboarding` | New members | Name as it will show (first name and last initial), class year, part of the school, the core values, the eight Principles of Community Engagement, and an "I read the community values and the Principles of Community Engagement" box |
 | `/` | Members | The front page: every space, sorted |
 | `/s/:slug` | Members | One space, with its description |
 | `/t/:id` | Members | A thread: the post, its poll or link, the auto-summary, the comment tree and a reply box |
@@ -48,7 +48,7 @@ More screenshots, at phone, tablet and desktop sizes, are in [`docs/screens`](do
 | `/search` | Members | Search threads by their words |
 | `/spaces` | Members | Every space as a tile (the phone's Spaces tab) |
 | `/me` | Members | Your account, your posts, theme, saved threads, download your data, delete your account |
-| `/values` | Anyone | The Nobles mission, the five core values, the commitment to diversity, equity and inclusion, and a few tips for Neddit |
+| `/values` | Anyone | The Nobles mission, the five core values, Nobles' Principles of Community Engagement (2026-27), the commitment to diversity, equity and inclusion, and a few tips for Neddit |
 | `/about` | Anyone | Redirects to `/values` |
 | `/mod` | Moderators | The moderation queue, reports and the question of the day |
 | `/admin` | Administrators | Roles, spaces, question approvals, AI budget, settings |

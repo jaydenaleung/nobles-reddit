@@ -15,7 +15,7 @@ A suggestion for how to bring Neddit to the school without surprises. Everything
 
 Start with one grade or one club: enough people to have a conversation, few enough to talk to afterwards. A club that already argues well (debate, the Nobleman staff) or a single advisory group is ideal.
 
-**Week 0, the day before.** Meet the group for ten minutes. Walk through the community values page (`/values`) and say the sentence out loud: everything you post goes up under your name, so learn to disagree respectfully. Ask them to try to break it.
+**Week 0, the day before.** Meet the group for ten minutes. Walk through the community values page (`/values`), including the Principles of Community Engagement, and say the sentence out loud: everything you post goes up under your name, so learn to disagree respectfully. Ask them to try to break it.
 
 **Week 1.**
 
@@ -84,7 +84,7 @@ For a static slide in the morning rotation:
 
 > We built a place for the whole school to talk, students and faculty together. It is called Neddit, the Nobles Discussion Board. There is a question every morning and spaces for clubs, teams, school news and the world outside.
 >
-> Everything you post goes up under your name. What you say there keeps a permanent digital footprint, so hold it to our community values.
+> Everything you post goes up under your name. What you say there keeps a permanent digital footprint, so hold it to our community values and the Principles of Community Engagement.
 >
 > The point is learning to disagree respectfully. Disagree about ideas, not about people. If something looks wrong, press Report.
 >

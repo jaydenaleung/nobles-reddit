@@ -135,19 +135,22 @@ export function SpaceNav() {
   );
 }
 
-/** Left column, under the spaces: a short reminder of the Nobles core values. */
+/** Left column, under the spaces: a short reminder of the Nobles core values and engagement principles. */
 export function ValuesReminder() {
   return (
     <section className="fp-values" aria-labelledby="fp-values-h">
       <h2 className="fp-side__h" id="fp-values-h">
         Community values
       </h2>
-      <p>Everything here should hold up to the Nobles community values and our core values:</p>
+      <p>
+        Everything here should hold up to the Nobles Principles of Community Engagement and our core values:
+      </p>
       <ul>
         {CORE_VALUES.map((value) => (
           <li key={value.name}>{value.name}</li>
         ))}
       </ul>
+      <Link to="/values#engagement">Read the Principles of Community Engagement</Link>
       <Link to="/values">Read the community values</Link>
     </section>
   );

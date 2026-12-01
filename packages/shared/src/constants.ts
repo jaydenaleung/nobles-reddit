@@ -161,6 +161,24 @@ export const CORE_VALUES = [
 export const DEI_COMMITMENT =
   'Nobles commits itself to building a community in which every member feels a sense of belonging, respect, recognition, value, and confidence. We hope all members are willing to learn, value the differences in our community, and self-reflect so they know how to participate in the world around them to effect positive change.';
 
+/** Nobles' Principles of Community Engagement, 2026-27, word for word from the school's document. */
+export const ENGAGEMENT_TITLE = 'Nobles’ Principles of Community Engagement';
+export const ENGAGEMENT_YEAR = '2026-27';
+
+export const ENGAGEMENT_INTRO =
+  'Nobles’ principles of community engagement live out our mission and core values in ways that are intended to promote healthy and authentic dialog and discourse, build community connections, and deepen learning.';
+
+export const ENGAGEMENT_PRINCIPLES = [
+  'We foster inclusion for every member of the Nobles community, not some instead of others, nor some at the expense of others.',
+  'We speak up and share our voices, owning our ideas and concerns. We seek to communicate them respectfully to others in person whenever possible, and never anonymously.',
+  'We do not tell our students what to believe or think but seek to help each student learn how to think and communicate ideas with honesty, respect, evidence, and logic-based rigor.',
+  'We celebrate a diversity of views and ideas and see that diversity as key to a thriving learning environment.',
+  'When others share ideas respectfully, we authentically listen with the goal of understanding and the belief that we have something to learn from them, asking questions and demonstrating curiosity.',
+  'We give one another the benefit of the doubt when we disagree respectfully, assume positive intent, and seek to understand the context before concluding and acting.',
+  'We disagree in ways that elevate people and ideas rather than tear them down, believing that we can disagree respectfully with one another in ways that maintain strong relationships and community.',
+  'When others make mistakes, we do not cancel them; rather, we allow them to be held accountable, learn, and restore their place in the community.',
+] as const;
+
 export const NEDDIT_TIPS = [
   'Neddit is about learning to disagree respectfully. Focus on the ideas, not the people who wrote them.',
   'Just like Reddit, Neddit is a space to discuss all kinds of ideas. Post often – the success of this platform depends on you!',
