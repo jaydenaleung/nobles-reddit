@@ -7,7 +7,7 @@ import {
   type Division,
 } from '@commons/shared';
 import { useEffect, useId, useState, type FormEvent } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { errorMessage } from '../api';
 import { useAuth } from '../auth/AuthContext';
 import { USE_EMULATORS, config } from '../config';
@@ -98,6 +98,18 @@ function DevelopmentSignIn() {
   );
 }
 
+/**
+ * Where to go after signing in: the page the person was trying to open (a shared
+ * thread link, say), or the front page. Only paths on this site are accepted.
+ */
+function useReturnTo(): string {
+  const location = useLocation();
+  const from = (location.state as { from?: unknown } | null)?.from;
+  if (typeof from !== 'string' || !from.startsWith('/') || from.startsWith('//')) return '/';
+  if (from.startsWith('/sign-in') || from.startsWith('/onboarding')) return '/';
+  return from;
+}
+
 const LANDING_TITLE = 'Join the Noblest place on the internet';
 const LANDING_SUBTITLE = 'The school discussion board for Noble and Greenough School students and faculty';
 
@@ -127,6 +139,7 @@ function GoogleMark() {
 
 export function SignIn() {
   const { state, notice, signIn } = useAuth();
+  const returnTo = useReturnTo();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -134,8 +147,9 @@ export function SignIn() {
     document.title = `Sign in  | ${APP_NAME}`;
   }, []);
 
-  if (state.status === 'member') return <Navigate to="/" replace />;
-  if (state.status === 'needsOnboarding') return <Navigate to="/onboarding" replace />;
+  if (state.status === 'member') return <Navigate to={returnTo} replace />;
+  if (state.status === 'needsOnboarding')
+    return <Navigate to="/onboarding" replace state={{ from: returnTo }} />;
 
   const go = async () => {
     setBusy(true);
@@ -211,12 +225,13 @@ export function SignIn() {
 
 export function Onboarding() {
   const { state, completeOnboarding, signOut } = useAuth();
+  const returnTo = useReturnTo();
   const id = useId();
   const googleName = state.status === 'needsOnboarding' ? (state.user.displayName ?? '') : '';
   const parts = googleName.trim().split(/\s+/).filter(Boolean);
   const [firstName, setFirstName] = useState(parts[0] ?? '');
   const [lastInitial, setLastInitial] = useState(
-    parts.length > 1 ? parts[parts.length - 1]![0]!.toUpperCase() : '',
+    parts.length > 1 ? (parts[parts.length - 1]!.match(/\p{L}/u)?.[0] ?? '').toUpperCase() : '',
   );
   const [who, setWho] = useState<'student' | 'faculty' | null>(null);
   const [classYear, setClassYear] = useState('');
@@ -229,6 +244,19 @@ export function Onboarding() {
     document.title = `Welcome  | ${APP_NAME}`;
   }, []);
 
+  // Opening /onboarding directly starts while sign-in is still loading, before the Google
+  // name is known. Fill the name in once it arrives, unless the person already typed one.
+  useEffect(() => {
+    if (!googleName) return;
+    const words = googleName.trim().split(/\s+/).filter(Boolean);
+    setFirstName((current) => current || (words[0] ?? ''));
+    setLastInitial((current) => {
+      if (current || words.length < 2) return current;
+      const letter = words[words.length - 1]!.match(/\p{L}/u)?.[0] ?? '';
+      return letter.toUpperCase();
+    });
+  }, [googleName]);
+
   if (state.status === 'loading') {
     return (
       <PublicFrame>
@@ -237,7 +265,7 @@ export function Onboarding() {
     );
   }
   if (state.status === 'signedOut') return <Navigate to="/sign-in" replace />;
-  if (state.status === 'member') return <Navigate to="/" replace />;
+  if (state.status === 'member') return <Navigate to={returnTo} replace />;
 
   const years: number[] = [];
   for (let year = config.classYearMin; year <= config.classYearMax; year++) years.push(year);

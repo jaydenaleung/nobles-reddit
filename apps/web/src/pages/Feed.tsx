@@ -27,14 +27,20 @@ export function ThreadList({
 
   const share = async (post: PostView) => {
     const url = `${window.location.origin}/t/${post.id}`;
-    try {
-      if (navigator.share) await navigator.share({ title: post.title, url });
-      else {
-        await navigator.clipboard.writeText(url);
-        toast('Link copied.');
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: post.title, url });
+      } catch {
+        /* the person closed the share sheet */
       }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      toast('Link copied.');
     } catch {
-      /* the person closed the share sheet */
+      // The clipboard can be blocked (for example on a page served over plain http).
+      toast(`Couldn’t copy. Here’s the link: ${url}`);
     }
   };
 
@@ -226,7 +232,11 @@ export default function Feed() {
                 onClick={() => void feed.loadMore()}
                 disabled={feed.loadingMore}
               >
-                {feed.loadingMore ? 'Loading more' : 'More threads'}
+                {feed.loadingMore
+                  ? 'Loading more'
+                  : feed.moreFailed
+                    ? 'Didn’t load. Try again'
+                    : 'More threads'}
               </button>
             </div>
           )}
@@ -269,7 +279,7 @@ export function Search() {
       {search.load === 'loading' ? (
         <FeedSkeleton rows={3} />
       ) : search.load === 'error' ? (
-        <ErrorState title="Search didn’t work" />
+        <ErrorState title="Search didn’t work" onRetry={search.reload} />
       ) : search.tokens.length === 0 ? (
         text ? (
           <Empty title="Try a more specific word">

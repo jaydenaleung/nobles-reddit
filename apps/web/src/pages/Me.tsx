@@ -46,7 +46,7 @@ export default function Me() {
   const download = async () => {
     setExporting(true);
     try {
-      downloadJson('nobles-commons-my-data.json', await api.exportMyData({}));
+      downloadJson('neddit-my-data.json', await api.exportMyData({}));
       toast('Your data was downloaded.');
     } catch (error) {
       toast(errorMessage(error));

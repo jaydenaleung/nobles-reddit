@@ -609,7 +609,7 @@ export function AuditLog() {
   }, []);
   const exportLog = async () => {
     try {
-      downloadJson('nobles-commons-audit-log.json', await api.exportAuditLog({ limit: 1000 }));
+      downloadJson('neddit-audit-log.json', await api.exportAuditLog({ limit: 1000 }));
       toast('Exported. The export is logged too.');
       fetchLog();
     } catch (error) {

@@ -38,6 +38,8 @@ interface AuthValue {
 
 const AuthContext = createContext<AuthValue | null>(null);
 
+const UNREACHABLE = 'Couldn’t reach Neddit to load your account. Check your wifi and sign in again.';
+
 const NOT_NOBLES =
   'That isn’t a nobles.edu account, so you got signed back out. Try again with your school Google account.';
 
@@ -45,11 +47,17 @@ async function resolve(user: User): Promise<AuthState> {
   const token = await user.getIdTokenResult();
   const claimRole = token.claims.role as Role | undefined;
   if (!claimRole) return { status: 'needsOnboarding', user };
+  // A failed read is not the same as "no profile": a wifi blip must not send a member
+  // back through onboarding. Try a few times, then give up and let the caller say so.
   let snap;
-  try {
-    snap = await getDoc(doc(db, 'users', user.uid));
-  } catch {
-    return { status: 'needsOnboarding', user };
+  for (let attempt = 0; ; attempt++) {
+    try {
+      snap = await getDoc(doc(db, 'users', user.uid));
+      break;
+    } catch (error) {
+      if (attempt >= 2) throw error;
+      await new Promise((done) => setTimeout(done, 1000 * (attempt + 1)));
+    }
   }
   const profile = snap.data() as UserProfile | undefined;
   if (!profile || profile.deleted) return { status: 'needsOnboarding', user };
@@ -65,7 +73,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
+    // Only the newest sign-in event may set the state, so a slow lookup can't overwrite a sign-out.
+    let latest = 0;
     return onAuthStateChanged(auth, (user) => {
+      const run = ++latest;
       if (!user) {
         setState({ status: 'signedOut' });
         return;
@@ -76,7 +87,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         void firebaseSignOut(auth);
         return;
       }
-      resolve(user).then(setState, () => setState({ status: 'signedOut' }));
+      resolve(user).then(
+        (next) => run === latest && setState(next),
+        () => {
+          if (run !== latest) return;
+          setNotice(UNREACHABLE);
+          void firebaseSignOut(auth);
+        },
+      );
     });
   }, []);
 

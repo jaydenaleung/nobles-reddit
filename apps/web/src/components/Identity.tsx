@@ -27,9 +27,14 @@ export function Wordmark({ to = '/', asText = false }: { to?: string; asText?: b
   );
 }
 
+/** Only faculty and the administration get the highlighted badge and avatar. Moderators are often students. */
+export function isHighlightedRole(role: Role | undefined): boolean {
+  return role === 'faculty' || role === 'admin';
+}
+
 export function Avatar({ author, small = false }: { author: AuthorDisplay; small?: boolean }) {
   const size = small ? ' nb-avatar--sm' : '';
-  const staff = isStaffRole(author.role) ? ' nb-avatar--staff' : '';
+  const staff = isHighlightedRole(author.role) ? ' nb-avatar--staff' : '';
   return (
     <span className={`nb-avatar${staff}${size}`} aria-hidden="true">
       {initials(author.name || FORMER_MEMBER_LABEL)}
@@ -39,7 +44,8 @@ export function Avatar({ author, small = false }: { author: AuthorDisplay; small
 
 export function StaffBadge({ role }: { role: Role | undefined }) {
   if (!isStaffRole(role)) return null;
-  const word = role === 'admin' ? 'Administration' : role === 'moderator' ? 'Moderator' : 'Faculty';
+  if (role === 'moderator') return <span className="nb-badge nb-badge--plain">Moderator</span>;
+  const word = role === 'admin' ? 'Administration' : 'Faculty';
   return (
     <span className={`nb-badge nb-badge--staff${role === 'admin' ? ' nb-badge--admin' : ''}`}>
       <Icon name="shield" /> {word}

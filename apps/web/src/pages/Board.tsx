@@ -1,8 +1,8 @@
-import { APP_NAME, initials, isStaffRole } from '@commons/shared';
+import { APP_NAME, initials } from '@commons/shared';
 import { useEffect, useState } from 'react';
 import { joinUrl, qrPath, qrSize } from 'virtual:join-qr';
 import { Icon, IconSprite } from '../components/Icon';
-import { Wordmark } from '../components/Identity';
+import { StaffBadge, Wordmark, isHighlightedRole } from '../components/Identity';
 import { pollPercents } from '../components/Post';
 import { useBoardFeed } from '../data/hooks';
 
@@ -55,6 +55,9 @@ export default function Board() {
   const clock = useClock();
   const scale = useBoardScale();
   const [online, setOnline] = useState(() => navigator.onLine);
+  // The hall TV opens this page directly. Someone who tapped "Board" in the app needs a way back,
+  // since this page has no tab bar: the logo becomes a back button for them.
+  const [cameFromSite] = useState(() => ((window.history.state as { idx?: number } | null)?.idx ?? 0) > 0);
 
   useEffect(() => {
     document.title = `Hall screen  | ${APP_NAME}`;
@@ -81,7 +84,18 @@ export default function Board() {
       <IconSprite />
       <div className="bd" style={{ ['--bd-scale' as string]: scale }}>
         <header className="bd-head">
-          <Wordmark asText />
+          {cameFromSite ? (
+            <button
+              className="bd-back"
+              type="button"
+              onClick={() => window.history.back()}
+              aria-label="Back to Neddit"
+            >
+              <Wordmark asText />
+            </button>
+          ) : (
+            <Wordmark asText />
+          )}
           <div className="clock">
             <span className="nb-badge nb-badge--live">
               <Icon name="tv" /> Live on Gleason Hall
@@ -156,17 +170,13 @@ export default function Board() {
                 <div className="reply" key={i}>
                   <div className="nb-byline">
                     <span
-                      className={`nb-avatar${isStaffRole(reply.role) ? ' nb-avatar--staff' : ''}`}
+                      className={`nb-avatar${isHighlightedRole(reply.role) ? ' nb-avatar--staff' : ''}`}
                       aria-hidden="true"
                     >
                       {initials(reply.displayName)}
                     </span>
                     <b>{reply.displayName}</b>
-                    {isStaffRole(reply.role) && (
-                      <span className="nb-badge nb-badge--staff">
-                        <Icon name="shield" /> Faculty
-                      </span>
-                    )}
+                    <StaffBadge role={reply.role} />
                   </div>
                   <p>{reply.text}</p>
                 </div>

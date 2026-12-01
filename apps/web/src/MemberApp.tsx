@@ -37,8 +37,9 @@ function MembersOnly() {
   const location = useLocation();
   if (state.status === 'loading') return <Waiting />;
   if (state.status === 'signedOut')
-    return <Navigate to="/sign-in" replace state={{ from: location.pathname }} />;
-  if (state.status === 'needsOnboarding') return <Navigate to="/onboarding" replace />;
+    return <Navigate to="/sign-in" replace state={{ from: location.pathname + location.search }} />;
+  if (state.status === 'needsOnboarding')
+    return <Navigate to="/onboarding" replace state={{ from: location.pathname + location.search }} />;
   return (
     <SpacesProvider>
       <MineProvider>

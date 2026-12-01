@@ -37,19 +37,44 @@ export default function NewPost() {
   const [busy, setBusy] = useState<'idle' | 'sending' | 'checking'>('idle');
   const [error, setError] = useState<string | null>(null);
   const [outcome, setOutcome] = useState<ContentStatusResult | null>(null);
+  const [restored, setRestored] = useState(
+    () =>
+      !!draft &&
+      !!(
+        draft.title?.trim() ||
+        draft.body?.trim() ||
+        draft.url?.trim() ||
+        draft.options?.some((o) => o.trim())
+      ),
+  );
+
+  const startOver = () => {
+    clearDraft();
+    setKind('text');
+    setTitle('');
+    setBody('');
+    setUrl('');
+    setOptions(['', '']);
+    setError(null);
+    setRestored(false);
+  };
 
   useEffect(() => {
     document.title = `Start a thread  | ${APP_NAME}`;
   }, []);
 
-  // Preselect the space from ?space=slug, or the first one the person can post in.
+  // Preselect the space from ?space=slug (the space page the person came from).
+  // That wins over the space saved in an old draft; otherwise the draft's space is kept.
   const allowed = spaces.filter((s) => s.postingRoles.includes(member.role));
   useEffect(() => {
-    if (spaceId && allowed.some((s) => s.id === spaceId)) return;
     const wanted = bySlug(params.get('space') ?? '');
-    if (wanted && allowed.some((s) => s.id === wanted.id)) setSpaceId(wanted.id);
+    if (wanted && allowed.some((s) => s.id === wanted.id)) {
+      setSpaceId(wanted.id);
+      return;
+    }
+    if (spaceId && !allowed.some((s) => s.id === spaceId) && spaces.length > 0) setSpaceId('');
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [spaces]);
+  }, [spaces, params]);
 
   // The draft is kept on this device only. Nothing is sent until you press Post.
   useEffect(() => {
@@ -138,6 +163,23 @@ export default function NewPost() {
         <p className="reply__as">
           Posting as <b>{member.profile.displayName}</b>
         </p>
+
+        {restored && (
+          <div className="nb-notice" role="status">
+            <div>
+              Your unfinished draft is back.{' '}
+              <button className="nb-btn nb-btn--quiet nb-btn--sm" type="button" onClick={startOver}>
+                Start over
+              </button>
+            </div>
+          </div>
+        )}
+
+        {allowed.length === 0 && spaces.length > 0 && (
+          <p className="err" role="alert">
+            There aren’t any spaces you can post in right now. Ask a moderator.
+          </p>
+        )}
 
         <div className="field" style={{ maxWidth: 360 }}>
           <label className="nb-label" htmlFor={`${id}-space`}>

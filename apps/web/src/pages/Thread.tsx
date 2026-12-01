@@ -22,7 +22,7 @@ import { Page } from '../components/Layout';
 import { SummaryBox, pollPercents, pollTotal, type PostView } from '../components/Post';
 import { SafeText } from '../components/SafeText';
 import { Empty, Loading, useToast } from '../components/Ui';
-import { useMine, useMyVotes, useSpaces, useThread, type CommentView } from '../data/hooks';
+import { COMMENT_LIMIT, useMine, useMyVotes, useSpaces, useThread, type CommentView } from '../data/hooks';
 import { markOpened } from '../lib/storage';
 
 interface Node {
@@ -100,7 +100,7 @@ export default function Thread() {
   const member = useMember();
   const toast = useToast();
   const isMod = isModeratorRole(member.role);
-  const { post, comments, load, commentsReady } = useThread(postId, isMod);
+  const { post, comments, load, commentsReady, commentsError } = useThread(postId, isMod);
   const { byId } = useSpaces();
   const mine = useMine();
   const { votes, setThoughtful, setPoll } = useMyVotes(member.user.uid, postId ? [postId] : []);
@@ -111,7 +111,9 @@ export default function Thread() {
   const [modTarget, setModTarget] = useState<ModTarget | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [editText, setEditText] = useState('');
-  const [countDelta, setCountDelta] = useState<Record<string, number>>({});
+  // Optimistic upvotes: the change I made, and the server count it was made against.
+  // Once the server count moves, the server's number is shown instead.
+  const [countDelta, setCountDelta] = useState<Record<string, { base: number; delta: number }>>({});
   const [pollOverride, setPollOverride] = useState<PostView['poll'] | null>(null);
   const [summary, setSummary] = useState<SummaryResult | null>(null);
   const [summaryBusy, setSummaryBusy] = useState(false);
@@ -132,9 +134,6 @@ export default function Thread() {
   useEffect(() => {
     setPollOverride(null);
   }, [post?.poll]);
-  useEffect(() => {
-    setCountDelta({});
-  }, [post?.thoughtfulCount, comments]);
 
   // A live region tells screen-reader users when new comments arrive.
   useEffect(() => {
@@ -162,10 +161,15 @@ export default function Thread() {
     );
   }
   if (!post) {
+    const mineAndChecking = mine.keys.has(postKey(postId));
     return (
       <Page>
-        <Empty title="This thread isn’t available">
-          <p>It was removed, or a mod is looking at it.</p>
+        <Empty title={mineAndChecking ? 'Your post is being checked' : 'This thread isn’t available'}>
+          <p>
+            {mineAndChecking
+              ? 'After an edit, a post is checked again before it shows. It’ll come back here on its own, usually within a minute.'
+              : 'It was removed, or a mod is looking at it.'}
+          </p>
           <Link className="nb-btn" to="/">
             Back to the front page
           </Link>
@@ -174,16 +178,24 @@ export default function Thread() {
     );
   }
 
-  const toggle = async (contentKey: string) => {
+  const toggle = async (contentKey: string, serverCount: number) => {
     const was = votes.thoughtful.has(contentKey);
     const delta = was ? -1 : 1;
     setThoughtful(contentKey, !was);
-    setCountDelta((d) => ({ ...d, [contentKey]: (d[contentKey] ?? 0) + delta }));
+    setCountDelta((d) => {
+      const current = d[contentKey];
+      const sameBase = current && current.base === serverCount;
+      return { ...d, [contentKey]: { base: serverCount, delta: (sameBase ? current.delta : 0) + delta } };
+    });
     try {
       await api.toggleThoughtful({ contentKey });
     } catch (error) {
       setThoughtful(contentKey, was);
-      setCountDelta((d) => ({ ...d, [contentKey]: (d[contentKey] ?? 0) - delta }));
+      setCountDelta((d) => {
+        const current = d[contentKey];
+        if (!current) return d;
+        return { ...d, [contentKey]: { ...current, delta: current.delta - delta } };
+      });
       toast(errorMessage(error));
     }
   };
@@ -232,6 +244,8 @@ export default function Thread() {
       await api.deleteOwnContent({ contentKey });
       toast('Deleted.');
       mine.refresh();
+      // A deleted thread can't be shown any more, so leave it.
+      if (contentKey === postKey(post.id)) navigate(space ? `/s/${space.slug}` : '/', { replace: true });
     } catch (error) {
       toast(errorMessage(error));
     }
@@ -250,8 +264,10 @@ export default function Thread() {
   const canEdit = (contentKey: string, createdMs: number) =>
     mine.keys.has(contentKey) && now - createdMs < EDIT_WINDOW_MS;
 
-  const upvoteCount = (contentKey: string, count: number) =>
-    Math.max(0, count + (countDelta[contentKey] ?? 0));
+  const upvoteCount = (contentKey: string, count: number) => {
+    const pending = countDelta[contentKey];
+    return Math.max(0, count + (pending && pending.base === count ? pending.delta : 0));
+  };
   const upvoteLabel = (contentKey: string, count: number) =>
     `${votes.thoughtful.has(contentKey) ? 'Upvoted, press again to undo' : 'Upvote'}. ${upvoteCount(contentKey, count)} so far`;
 
@@ -334,7 +350,7 @@ export default function Thread() {
                 type="button"
                 aria-pressed={votes.thoughtful.has(key)}
                 aria-label={upvoteLabel(key, c.thoughtfulCount)}
-                onClick={() => void toggle(key)}
+                onClick={() => void toggle(key, c.thoughtfulCount)}
               >
                 <Icon name="up" /> {upvoteCount(key, c.thoughtfulCount)}
               </button>
@@ -522,7 +538,7 @@ export default function Thread() {
                 type="button"
                 aria-pressed={votes.thoughtful.has(pKey)}
                 aria-label={upvoteLabel(pKey, post.thoughtfulCount)}
-                onClick={() => void toggle(pKey)}
+                onClick={() => void toggle(pKey, post.thoughtfulCount)}
               >
                 <Icon name="up" /> {upvoteCount(pKey, post.thoughtfulCount)}
               </button>
@@ -624,12 +640,19 @@ export default function Thread() {
           </div>
           {!commentsReady ? (
             <p className="muted">Loading comments…</p>
+          ) : commentsError && comments.length === 0 ? (
+            <p className="muted" role="alert">
+              The comments didn’t load. Trying again…
+            </p>
           ) : tree.length === 0 && pending.length === 0 ? (
             <p className="muted">No comments yet. Be the first?</p>
           ) : (
             <div className="th-comments">
               {tree.map(renderNode)}
               {renderPending(null)}
+              {comments.length >= COMMENT_LIMIT && (
+                <p className="muted">Showing the first {COMMENT_LIMIT} comments.</p>
+              )}
             </div>
           )}
         </section>

@@ -1,13 +1,14 @@
 import {
   APP_NAME,
   REPORT_REASONS,
+  contentPath,
   parseContentKey,
   relativeTime,
   type DailyQuestion,
   type ModerationQueueItem,
   type Report,
 } from '@commons/shared';
-import { collection, limit, onSnapshot, orderBy, query, where } from 'firebase/firestore';
+import { collection, doc, getDoc, limit, onSnapshot, orderBy, query, where } from 'firebase/firestore';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { api, errorMessage } from '../api';
@@ -60,6 +61,28 @@ function QueueTab() {
       limit(100),
     ),
   );
+  /** Opens the dialog with the item's real state, so it never offers "Pin" on a pinned thread or "Hide" on a removed one. */
+  const openModerate = async (contentKey: string) => {
+    const parsed = parseContentKey(contentKey);
+    if (!parsed) return;
+    try {
+      const snap = await getDoc(doc(db, contentPath(parsed)));
+      if (!snap.exists()) {
+        toast('That’s gone now. Mark it as dealt with.');
+        return;
+      }
+      const data = snap.data() as { status: string; pinned?: boolean; boardApproved?: boolean };
+      setTarget({
+        contentKey,
+        kind: parsed.kind,
+        status: data.status,
+        pinned: !!data.pinned,
+        onBoard: !!data.boardApproved,
+      });
+    } catch (error) {
+      toast(errorMessage(error));
+    }
+  };
   const resolve = async (id: string) => {
     try {
       await api.resolveReport({ id, kind: 'queue' });
@@ -119,13 +142,7 @@ function QueueTab() {
                 <button
                   className="nb-btn nb-btn--sm"
                   type="button"
-                  onClick={() =>
-                    setTarget({
-                      contentKey: item.contentKey,
-                      kind: parsed?.kind ?? 'post',
-                      status: item.reason === 'reported' ? 'visible' : 'held',
-                    })
-                  }
+                  onClick={() => void openModerate(item.contentKey)}
                 >
                   <Icon name="shield" /> Moderate
                 </button>

@@ -323,8 +323,9 @@ html[data-design='modern'] .fp-poll {
 html[data-design='modern'] .fp-opt {
   position: relative;
   align-items: center;
-  height: 32px;
-  padding: 0 10px;
+  /* min-height, so an option that wraps to two lines grows instead of being cut off. */
+  min-height: 32px;
+  padding: 7px 10px;
   border-radius: 7px;
   background: var(--surface-sunken);
   overflow: hidden;
@@ -372,8 +373,8 @@ html[data-design='modern'] .poll {
 }
 html[data-design='modern'] .poll__opt {
   align-items: center;
-  height: 36px;
-  padding: 0 12px;
+  min-height: 36px;
+  padding: 8px 12px;
   border: 0;
   border-radius: 7px;
   background: var(--surface-sunken);

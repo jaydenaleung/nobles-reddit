@@ -98,6 +98,7 @@ export function useFeed(spaceId: string | undefined, sort: Sort) {
   const [load, setLoad] = useState<Load>('loading');
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [moreFailed, setMoreFailed] = useState(false);
   const cursor = useRef<DocumentSnapshot | null>(null);
   const shown = useRef(PAGE_SIZE);
   const weekPool = useRef<PostView[]>([]);
@@ -130,6 +131,7 @@ export function useFeed(spaceId: string | undefined, sort: Sort) {
     let cancelled = false;
     setLoad('loading');
     setPosts([]);
+    setMoreFailed(false);
     cursor.current = null;
     shown.current = PAGE_SIZE;
     fetchPage(null).then(
@@ -171,6 +173,7 @@ export function useFeed(spaceId: string | undefined, sort: Sort) {
     }
     if (!cursor.current) return;
     setLoadingMore(true);
+    setMoreFailed(false);
     try {
       const snap = await fetchPage(cursor.current);
       const page = snap.docs.slice(0, PAGE_SIZE);
@@ -178,7 +181,8 @@ export function useFeed(spaceId: string | undefined, sort: Sort) {
       setPosts((current) => [...current, ...page.map(toPost)]);
       setHasMore(snap.docs.length > PAGE_SIZE);
     } catch {
-      setLoad('error');
+      // Keep the threads already shown; only the button says it failed.
+      setMoreFailed(true);
     } finally {
       setLoadingMore(false);
     }
@@ -189,13 +193,14 @@ export function useFeed(spaceId: string | undefined, sort: Sort) {
   }, []);
   const reload = useCallback(() => setVersion((v) => v + 1), []);
 
-  return { posts, load, hasMore, loadMore, loadingMore, reload, patch };
+  return { posts, load, hasMore, loadMore, loadingMore, moreFailed, reload, patch };
 }
 
 /** Server-side search on the `searchTokens` index. Finds threads by their words, never by author. */
 export function useSearch(text: string) {
   const [posts, setPosts] = useState<PostView[]>([]);
   const [load, setLoad] = useState<Load>('ready');
+  const [version, setVersion] = useState(0);
   const tokens = useMemo(() => queryTokens(text), [text]);
   const key = tokens.join(' ');
   useEffect(() => {
@@ -226,11 +231,12 @@ export function useSearch(text: string) {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  }, [key, version]);
   const patch = useCallback((id: string, change: (post: PostView) => PostView) => {
     setPosts((current) => current.map((p) => (p.id === id ? change(p) : p)));
   }, []);
-  return { posts, load, tokens, patch };
+  const reload = useCallback(() => setVersion((v) => v + 1), []);
+  return { posts, load, tokens, patch, reload };
 }
 
 /* ---------- My own upvotes and poll votes ---------- */
@@ -308,46 +314,83 @@ export function useThread(postId: string, seeAll: boolean) {
   const [comments, setComments] = useState<CommentView[]>([]);
   const [load, setLoad] = useState<Load>('loading');
   const [commentsReady, setCommentsReady] = useState(false);
+  const [commentsError, setCommentsError] = useState(false);
 
   useEffect(() => {
     setLoad('loading');
     setPost(null);
     setComments([]);
     setCommentsReady(false);
-    const stopPost = onSnapshot(
-      doc(db, 'posts', postId),
-      (snap) => {
-        setPost(snap.exists() ? toPost(snap) : null);
-        setLoad('ready');
-      },
-      // Held, removed and missing threads all look the same to a member: not available.
-      () => {
-        setPost(null);
-        setLoad('ready');
-      },
-    );
+    setCommentsError(false);
+    let stopped = false;
+    let stopPost: () => void = () => undefined;
+    let stopComments: () => void = () => undefined;
+    let postRetry: ReturnType<typeof setTimeout> | undefined;
+    let commentsRetry: ReturnType<typeof setTimeout> | undefined;
+    let postAttempt = 0;
+    let commentsAttempt = 0;
+    // A listener that fails is closed for good. A thread can be unreadable for a while
+    // (an edit sends it back for checking), so keep trying, a little slower each time.
+    const backoff = (attempt: number) => Math.min(60_000, 3_000 * 2 ** attempt);
+
+    const listenPost = () => {
+      stopPost = onSnapshot(
+        doc(db, 'posts', postId),
+        (snap) => {
+          postAttempt = 0;
+          setPost(snap.exists() ? toPost(snap) : null);
+          setLoad('ready');
+        },
+        // Held, removed and missing threads all look the same to a member: not available.
+        () => {
+          setPost(null);
+          setLoad('ready');
+          if (stopped) return;
+          postRetry = setTimeout(listenPost, backoff(postAttempt++));
+        },
+      );
+    };
+
     const base = collection(db, 'posts', postId, 'comments');
     const q = seeAll
-      ? query(base, orderBy('createdAt', 'asc'), limit(500))
-      : query(base, where('status', '==', 'visible'), orderBy('createdAt', 'asc'), limit(500));
-    const stopComments = onSnapshot(
-      q,
-      (snap) => {
-        setComments(
-          snap.docs.map((d) => ({ id: d.id, ...(d.data({ serverTimestamps: 'estimate' }) as Comment) })),
-        );
-        setCommentsReady(true);
-      },
-      () => setCommentsReady(true),
-    );
+      ? query(base, orderBy('createdAt', 'asc'), limit(COMMENT_LIMIT))
+      : query(base, where('status', '==', 'visible'), orderBy('createdAt', 'asc'), limit(COMMENT_LIMIT));
+    const listenComments = () => {
+      stopComments = onSnapshot(
+        q,
+        (snap) => {
+          commentsAttempt = 0;
+          setComments(
+            snap.docs.map((d) => ({ id: d.id, ...(d.data({ serverTimestamps: 'estimate' }) as Comment) })),
+          );
+          setCommentsError(false);
+          setCommentsReady(true);
+        },
+        () => {
+          setCommentsError(true);
+          setCommentsReady(true);
+          if (stopped) return;
+          commentsRetry = setTimeout(listenComments, backoff(commentsAttempt++));
+        },
+      );
+    };
+
+    listenPost();
+    listenComments();
     return () => {
+      stopped = true;
       stopPost();
       stopComments();
+      if (postRetry) clearTimeout(postRetry);
+      if (commentsRetry) clearTimeout(commentsRetry);
     };
   }, [postId, seeAll]);
 
-  return { post, comments, load, commentsReady };
+  return { post, comments, load, commentsReady, commentsError };
 }
+
+/** The most comments a thread loads. */
+export const COMMENT_LIMIT = 500;
 
 /* ---------- Which content is mine (so I can edit or delete it) ---------- */
 

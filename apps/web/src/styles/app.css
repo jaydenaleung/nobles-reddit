@@ -49,6 +49,17 @@ body.nb::before {
 .nb-byline {
   column-gap: 10px;
 }
+/* Long names, space names and poll options with no spaces still wrap inside the card. */
+.nb-post__top,
+.nb-byline,
+.nb-post__top > *,
+.nb-byline > *,
+.fp-opt > span,
+.poll__opt > span,
+.nb-source__title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 
 /* Text that sits straight on the page gets a paper backing, so the doodles never run behind words. */
 .fp-side,
@@ -224,7 +235,8 @@ textarea {
 }
 .fp-opt {
   display: grid;
-  grid-template-columns: 1fr auto;
+  /* minmax(0, …) lets a long word or link in an option wrap instead of pushing the percent off the card. */
+  grid-template-columns: minmax(0, 1fr) auto;
   row-gap: 3px;
   font: 600 13px/18px var(--font-sans);
   color: var(--ink);
@@ -247,6 +259,7 @@ textarea {
 }
 .fp-opt span:nth-child(2) {
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .fp-link {
   display: inline-flex;
@@ -610,7 +623,7 @@ textarea {
 .poll__opt {
   position: relative;
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   row-gap: 4px;
   padding: var(--space-2) var(--space-3);
   border: 1.5px solid var(--border-strong);
@@ -654,6 +667,7 @@ textarea {
 }
 .poll__opt span:nth-child(3) {
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .poll__mine {
   font: 400 12px/16px var(--font-sans);
@@ -1207,7 +1221,7 @@ dialog.dlg::backdrop {
   }
   .nb-post__foot {
     margin-top: 10px;
-    gap: 6px;
+    gap: 2px;
   }
   .nb-act--vote {
     display: inline-flex;
@@ -1216,7 +1230,7 @@ dialog.dlg::backdrop {
   .nb-post__foot > a,
   .nb-act {
     min-height: 40px;
-    padding: 5px 10px;
+    padding: 5px 8px;
   }
   .nb-post__foot > .nb-meta {
     min-height: 0;
@@ -1739,4 +1753,21 @@ dialog.dlg::backdrop {
   .welcome__google {
     transition: none;
   }
+}
+
+/* The hall screen's logo doubles as a back button when someone arrives from the app. */
+.bd .bd-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.bd .bd-back::before {
+  content: '←';
+  font: 600 28px/1 var(--font-sans);
 }

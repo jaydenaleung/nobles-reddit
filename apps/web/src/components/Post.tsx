@@ -16,10 +16,22 @@ export type PostView = Post & { id: string };
 export function pollTotal(options: PollOption[]): number {
   return options.reduce((sum, option) => sum + option.count, 0);
 }
+/** Whole-number percents that always add up to 100 (largest remainder), so a poll never shows 99% or 101%. */
 export function pollPercents(options: PollOption[]): number[] {
   const total = pollTotal(options);
   if (total === 0) return options.map(() => 0);
-  return options.map((option) => Math.round((option.count / total) * 100));
+  const exact = options.map((option) => (option.count / total) * 100);
+  const percents = exact.map(Math.floor);
+  let left = 100 - percents.reduce((sum, p) => sum + p, 0);
+  const byRemainder = exact
+    .map((value, i) => ({ i, rest: value - Math.floor(value) }))
+    .sort((a, b) => b.rest - a.rest || a.i - b.i);
+  for (const { i } of byRemainder) {
+    if (left <= 0) break;
+    percents[i]! += 1;
+    left -= 1;
+  }
+  return percents;
 }
 function pollLabel(options: PollOption[]): string {
   const percents = pollPercents(options);

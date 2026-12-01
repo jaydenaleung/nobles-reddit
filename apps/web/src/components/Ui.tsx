@@ -124,5 +124,6 @@ export function downloadJson(filename: string, data: unknown): void {
   document.body.appendChild(link);
   link.click();
   link.remove();
-  URL.revokeObjectURL(url);
+  // Some browsers (Safari) cancel the download if the link is revoked straight away.
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }

@@ -1,5 +1,5 @@
 import { CORE_VALUES, initials, isModeratorRole } from '@commons/shared';
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { useSpaces } from '../data/hooks';
@@ -9,7 +9,12 @@ import { Wordmark } from './Identity';
 function SearchBox() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const [text, setText] = useState(params.get('q') ?? '');
+  const q = params.get('q') ?? '';
+  const [text, setText] = useState(q);
+  // Keep the box in step with the search being shown (for example after searching from the Spaces tab).
+  useEffect(() => {
+    setText(q);
+  }, [q]);
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (text.trim()) navigate(`/search?q=${encodeURIComponent(text.trim())}`);
