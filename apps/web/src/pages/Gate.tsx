@@ -444,9 +444,18 @@ export function Onboarding() {
           <button className="nb-btn nb-btn--quiet" type="button" onClick={() => void signOut()}>
             Sign out
           </button>
-          <button className="nb-btn nb-btn--primary" type="submit" disabled={busy}>
+          <button className="nb-btn nb-btn--primary" type="submit" disabled={busy} aria-busy={busy}>
+            {busy && <span className="nb-spinner" aria-hidden="true" />}
             {busy ? 'Setting up' : 'Done'}
           </button>
+        </div>
+        <div className="gate__status" role="status" aria-live="polite">
+          {busy && (
+            <>
+              <span className="nb-spinner nb-spinner--lg" aria-hidden="true" />
+              <span>Setting up your account. This usually takes a few seconds.</span>
+            </>
+          )}
         </div>
       </form>
     </PublicFrame>

@@ -1771,3 +1771,47 @@ dialog.dlg::backdrop {
   content: '←';
   font: 600 28px/1 var(--font-sans);
 }
+
+/* A small spinning ring, used while onboarding sets up the account. */
+.nb-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 8px;
+  vertical-align: -2px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: nb-spin 0.8s linear infinite;
+}
+.nb-spinner--lg {
+  width: 20px;
+  height: 20px;
+  margin-right: 0;
+  border-width: 2.5px;
+  color: var(--brand);
+}
+@keyframes nb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.gate__status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 0;
+  font: 500 14px/20px var(--font-sans);
+  color: var(--ink-muted);
+}
+.gate__status:empty {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Keep it turning slowly rather than freezing, so it still reads as "working". */
+  .nb-spinner {
+    animation-duration: 2.4s !important;
+    animation-iteration-count: infinite !important;
+  }
+}

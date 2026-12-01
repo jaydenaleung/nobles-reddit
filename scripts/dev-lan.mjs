@@ -36,6 +36,16 @@ const child = spawn(
   'npx concurrently -k -n emu,web ' +
     '"firebase emulators:start --config firebase.lan.json --project demo-nobles-commons --only auth,firestore,functions" ' +
     '"npm run dev -w apps/web"',
-  { cwd: repoRoot, stdio: 'inherit', shell: true, env: { ...process.env, LAN_DEV: '1' } },
+  {
+    cwd: repoRoot,
+    stdio: 'inherit',
+    shell: true,
+    env: {
+      ...process.env,
+      LAN_DEV: '1',
+      // See scripts/dev.mjs: the default 10 seconds is too short on some machines.
+      FUNCTIONS_DISCOVERY_TIMEOUT: process.env.FUNCTIONS_DISCOVERY_TIMEOUT ?? '60',
+    },
+  },
 );
 child.on('exit', (code) => process.exit(code ?? 0));
