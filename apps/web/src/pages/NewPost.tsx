@@ -1,5 +1,6 @@
 import {
   APP_NAME,
+  DEFAULT_POST_SPACE,
   LIMITS,
   createPostSchema,
   type ContentStatusResult,
@@ -64,7 +65,7 @@ export default function NewPost() {
   }, []);
 
   // Preselect the space from ?space=slug (the space page the person came from).
-  // That wins over the space saved in an old draft; otherwise the draft's space is kept.
+  // That wins over the space saved in an old draft; with neither, it starts in General.
   const allowed = spaces.filter((s) => s.postingRoles.includes(member.role));
   useEffect(() => {
     const wanted = bySlug(params.get('space') ?? '');
@@ -72,7 +73,11 @@ export default function NewPost() {
       setSpaceId(wanted.id);
       return;
     }
-    if (spaceId && !allowed.some((s) => s.id === spaceId) && spaces.length > 0) setSpaceId('');
+    if (spaceId && allowed.some((s) => s.id === spaceId)) return;
+    // No space from the page or the draft: start in General.
+    const general = bySlug(DEFAULT_POST_SPACE);
+    if (general && allowed.some((s) => s.id === general.id)) setSpaceId(general.id);
+    else if (spaceId && spaces.length > 0) setSpaceId('');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [spaces, params]);
 

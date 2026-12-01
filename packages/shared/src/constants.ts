@@ -78,6 +78,13 @@ export interface SpaceSeed {
 /** The spaces every installation starts with. Admins can add more. */
 export const DEFAULT_SPACES: SpaceSeed[] = [
   {
+    slug: 'general',
+    name: 'General',
+    description: 'Anything that doesn’t fit somewhere else.',
+    order: 0,
+    postingRoles: ['student', 'faculty', 'moderator', 'admin'],
+  },
+  {
     slug: 'school-news',
     name: 'School news',
     description: 'What’s going on around campus this week.',
@@ -121,6 +128,8 @@ export const DEFAULT_SPACES: SpaceSeed[] = [
   },
 ];
 export const DAILY_QUESTION_SPACE = 'current-events';
+/** New posts start in this space unless the person came from another space's page. */
+export const DEFAULT_POST_SPACE = 'general';
 
 export const MISSION =
   'At Nobles, we forge human connections to inspire a lifelong process of discovery and unlock the potential to do good.';
