@@ -5,10 +5,7 @@ import {
   ENGAGEMENT_INTRO,
   ENGAGEMENT_PRINCIPLES,
   ENGAGEMENT_TITLE,
-  ENGAGEMENT_YEAR,
   MISSION,
-  NEDDIT_QUOTE,
-  NEDDIT_TIPS,
 } from '@commons/shared';
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -17,7 +14,7 @@ import { PublicFrame } from '../components/Layout';
 
 /**
  * The Nobles community values: the mission, the five core values, the Principles of Community
- * Engagement, the DEI commitment, and a few tips for Neddit.
+ * Engagement, and the DEI commitment.
  */
 export default function Values() {
   const { state } = useAuth();
@@ -58,9 +55,7 @@ export default function Values() {
         </section>
 
         <section className="prose" id="engagement" aria-labelledby="v-engagement">
-          <h2 id="v-engagement">
-            {ENGAGEMENT_TITLE}, {ENGAGEMENT_YEAR}
-          </h2>
+          <h2 id="v-engagement">{ENGAGEMENT_TITLE}</h2>
           <p>{ENGAGEMENT_INTRO}</p>
           <ol>
             {ENGAGEMENT_PRINCIPLES.map((principle) => (
@@ -72,18 +67,6 @@ export default function Values() {
         <section className="prose" aria-labelledby="v-dei">
           <h2 id="v-dei">Commitment to Diversity, Equity, and Inclusion</h2>
           <p>{DEI_COMMITMENT}</p>
-        </section>
-
-        <section className="prose" aria-labelledby="v-tips">
-          <h2 id="v-tips">A few tips</h2>
-          <ul>
-            {NEDDIT_TIPS.map((tip) => (
-              <li key={tip}>{tip}</li>
-            ))}
-            <li>
-              <i>{NEDDIT_QUOTE.text}</i> — {NEDDIT_QUOTE.by}
-            </li>
-          </ul>
         </section>
 
         <div className="row">

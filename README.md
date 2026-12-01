@@ -48,7 +48,7 @@ More screenshots, at phone, tablet and desktop sizes, are in [`docs/screens`](do
 | `/search` | Members | Search threads by their words |
 | `/spaces` | Members | Every space as a tile (the phone's Spaces tab) |
 | `/me` | Members | Your account, your posts, theme, saved threads, download your data, delete your account |
-| `/values` | Anyone | The Nobles mission, the five core values, Nobles' Principles of Community Engagement (2026-27), the commitment to diversity, equity and inclusion, and a few tips for Neddit |
+| `/values` | Anyone | The Nobles mission, the five core values, Nobles' Principles of Community Engagement, and the commitment to diversity, equity and inclusion |
 | `/about` | Anyone | Redirects to `/values` |
 | `/mod` | Moderators | The moderation queue, reports and the question of the day |
 | `/admin` | Administrators | Roles, spaces, question approvals, AI budget, settings |

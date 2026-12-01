@@ -65,4 +65,4 @@ The alert email needs a mail service to be connected before it is delivered. Unt
 
 ## Community values
 
-The site points to the Nobles community values (`/values`): the school's mission, the five core values, Nobles' Principles of Community Engagement (2026-27), the commitment to diversity, equity and inclusion, and a few tips for Neddit. Onboarding lists the eight principles and asks each person to confirm they have read them and the community values. The school will want to connect these to its existing handbook and say what happens when they are broken.
+The site points to the Nobles community values (`/values`): the school's mission, the five core values, Nobles' Principles of Community Engagement, and the commitment to diversity, equity and inclusion. Onboarding lists the eight principles and asks each person to confirm they have read them and the community values. The school will want to connect these to its existing handbook and say what happens when they are broken.

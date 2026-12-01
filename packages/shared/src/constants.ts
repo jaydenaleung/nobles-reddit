@@ -161,9 +161,8 @@ export const CORE_VALUES = [
 export const DEI_COMMITMENT =
   'Nobles commits itself to building a community in which every member feels a sense of belonging, respect, recognition, value, and confidence. We hope all members are willing to learn, value the differences in our community, and self-reflect so they know how to participate in the world around them to effect positive change.';
 
-/** Nobles' Principles of Community Engagement, 2026-27, word for word from the school's document. */
+/** Nobles' Principles of Community Engagement, word for word from the school's document. */
 export const ENGAGEMENT_TITLE = 'Nobles’ Principles of Community Engagement';
-export const ENGAGEMENT_YEAR = '2026-27';
 
 export const ENGAGEMENT_INTRO =
   'Nobles’ principles of community engagement live out our mission and core values in ways that are intended to promote healthy and authentic dialog and discourse, build community connections, and deepen learning.';
@@ -178,17 +177,6 @@ export const ENGAGEMENT_PRINCIPLES = [
   'We disagree in ways that elevate people and ideas rather than tear them down, believing that we can disagree respectfully with one another in ways that maintain strong relationships and community.',
   'When others make mistakes, we do not cancel them; rather, we allow them to be held accountable, learn, and restore their place in the community.',
 ] as const;
-
-export const NEDDIT_TIPS = [
-  'Neddit is about learning to disagree respectfully. Focus on the ideas, not the people who wrote them.',
-  'Just like Reddit, Neddit is a space to discuss all kinds of ideas. Post often – the success of this platform depends on you!',
-  'Remember that what you say here maintains a permanent digital footprint!',
-] as const;
-
-export const NEDDIT_QUOTE = {
-  text: 'Great minds discuss ideas; average minds discuss events; small minds discuss people.',
-  by: 'Eleanor Roosevelt',
-} as const;
 
 export const REPORT_REASONS = [
   { id: 'unkind', label: 'It’s mean or goes after someone' },

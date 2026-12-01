@@ -150,7 +150,6 @@ export function ValuesReminder() {
           <li key={value.name}>{value.name}</li>
         ))}
       </ul>
-      <Link to="/values#engagement">Read the Principles of Community Engagement</Link>
       <Link to="/values">Read the community values</Link>
     </section>
   );

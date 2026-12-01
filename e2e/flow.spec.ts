@@ -281,7 +281,7 @@ test.describe('pages that need no sign-in', () => {
       'Mission',
       'Core values',
       'Commitment to Diversity, Equity, and Inclusion',
-      'A few tips',
+      'Nobles’ Principles of Community Engagement',
     ]) {
       await expect(page.getByRole('heading', { name: section })).toBeVisible();
     }
