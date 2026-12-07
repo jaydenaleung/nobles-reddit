@@ -48,6 +48,12 @@ ml/data/*.jsonl
 !ml/data/sample.jsonl
 ml/models/
 
+# ML datasets are never committed. Rebuild them with ml/moderation/scripts/*_to_csv.py.
+# Only the .gitkeep files are tracked, to keep the folder structure.
+ml/*/data/**
+!ml/*/data/**/
+!ml/*/data/**/.gitkeep
+
 # Editors and OS
 .DS_Store
 Thumbs.db
